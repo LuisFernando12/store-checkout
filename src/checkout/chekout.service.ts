@@ -1,4 +1,3 @@
-import { HttpService } from '@nestjs/axios';
 import {
   ConflictException,
   ForbiddenException,
@@ -7,8 +6,9 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { type PaymentGateway } from '../gateway/interface/payment-gateway.interface.js';
+import { type IPaymentGateway } from '../gateway/interface/payment-gateway.interface.js';
 import { JuntosSeFazGateway } from '../gateway/justos-se-faz.gateway.js';
+import { MockGateway } from '../gateway/mock.gatway.js';
 import { OrderStatus } from '../order/db/order.entity.js';
 import { type IOrderService, OrderService } from '../order/order.service.js';
 import { PaymentStatus } from '../payment/db/payment.entity.js';
@@ -23,13 +23,24 @@ import {
 import { type IUserService, UserService } from '../user/user.service.js';
 import { CheckoutDTO } from './dto/checkout.dto.js';
 
+export interface ISimulatePaymentResponse {
+  message: string;
+  orderId: string;
+  paymentId: string;
+}
 export interface ICheckoutService {
   createCheckout(
     { productId, quantityProduct }: CheckoutDTO,
     userEmail: string,
   ): Promise<any>;
-  simulateApproval(paymentId: string, userId: string): Promise<void>;
-  simulateDecline(paymentId: string, userId: string): Promise<void>;
+  simulateApproval(
+    paymentId: string,
+    userId: string,
+  ): Promise<ISimulatePaymentResponse>;
+  simulateDecline(
+    paymentId: string,
+    userId: string,
+  ): Promise<ISimulatePaymentResponse>;
 }
 
 @Injectable()
@@ -38,9 +49,9 @@ export class CheckoutService implements ICheckoutService {
     @Inject(ProductService) private readonly productService: IProductService,
     @Inject(OrderService) private readonly orderService: IOrderService,
     @Inject(PaymentService) private readonly paymentService: IPaymentService,
-    @Inject(JuntosSeFazGateway) private readonly paymentGateway: PaymentGateway,
+    @Inject(process.env.MOCK_GATEWAY ? MockGateway : JuntosSeFazGateway)
+    private readonly paymentGateway: IPaymentGateway,
     @Inject(UserService) private readonly userService: IUserService,
-    private readonly httpService: HttpService,
   ) {}
   async createCheckout(
     { productId, quantityProduct }: CheckoutDTO,
@@ -87,7 +98,10 @@ export class CheckoutService implements ICheckoutService {
       throw new InternalServerErrorException('Erro to create checkout');
     }
   }
-  async simulateApproval(paymentId: string, userId: string) {
+  async simulateApproval(
+    paymentId: string,
+    userId: string,
+  ): Promise<ISimulatePaymentResponse> {
     const paymentDB = await this.paymentService.findById(paymentId);
 
     if (!paymentDB) {
@@ -98,7 +112,6 @@ export class CheckoutService implements ICheckoutService {
       throw new ConflictException('This payment is not pending');
     }
     const userDB = await this.userService.findById(userId);
-
     if (userDB.email !== paymentDB.order.user.email) {
       throw new ForbiddenException(
         'User is not authorized to approve this payment',
@@ -113,9 +126,16 @@ export class CheckoutService implements ICheckoutService {
 
     await this.orderService.updateOrder(OrderStatus.PAID, paymentDB.order.id);
 
-    return;
+    return {
+      message: 'Payment approved successfully',
+      orderId: paymentDB.order.id,
+      paymentId: paymentDB.id,
+    };
   }
-  async simulateDecline(paymentId: string, userId: string) {
+  async simulateDecline(
+    paymentId: string,
+    userId: string,
+  ): Promise<ISimulatePaymentResponse> {
     const paymentDB = await this.paymentService.findById(paymentId);
 
     if (!paymentDB) {
@@ -140,6 +160,10 @@ export class CheckoutService implements ICheckoutService {
       PaymentStatus.REJECTED,
     );
 
-    return;
+    return {
+      message: 'Payment declined successfully',
+      orderId: paymentDB.order.id,
+      paymentId: paymentDB.id,
+    };
   }
 }

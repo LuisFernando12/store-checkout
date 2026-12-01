@@ -11,7 +11,11 @@ import {
 } from '@nestjs/common';
 import { ApiBody, ApiParam, ApiResponse } from '@nestjs/swagger';
 import { AuthGuard, IUserRequest } from '../auth/guard/auth.guard.js';
-import { CheckoutService, type ICheckoutService } from './chekout.service.js';
+import {
+  CheckoutService,
+  ISimulatePaymentResponse,
+  type ICheckoutService,
+} from './chekout.service.js';
 import { CheckoutDTO } from './dto/checkout.dto.js';
 
 @Controller('checkout')
@@ -58,7 +62,7 @@ export class CheckoutController {
   async simulateApprove(
     @Param('paymentId') paymentId: string,
     @Req() request: Request & { user: IUserRequest },
-  ) {
+  ): Promise<ISimulatePaymentResponse> {
     return await this.checkoutService.simulateApproval(
       paymentId,
       request.user.sub,
@@ -66,6 +70,7 @@ export class CheckoutController {
   }
   @UseGuards(AuthGuard)
   @Post('simulate-decline/:paymentId')
+  @HttpCode(HttpStatus.OK)
   @ApiParam({ name: 'paymentId', type: String })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -82,7 +87,7 @@ export class CheckoutController {
   async simulateDecline(
     @Param('paymentId') paymentId: string,
     @Req() request: Request & { user: IUserRequest },
-  ) {
+  ): Promise<ISimulatePaymentResponse> {
     return await this.checkoutService.simulateDecline(
       paymentId,
       request.user.sub,

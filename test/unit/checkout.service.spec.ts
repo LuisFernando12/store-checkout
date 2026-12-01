@@ -53,7 +53,6 @@ describe('CheckoutService', () => {
       paymentService,
       paymentGateway,
       userService,
-      {} as never,
     );
   });
 

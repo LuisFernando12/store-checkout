@@ -11,7 +11,7 @@ export interface CreatePaymentOutput {
   pixCode?: string;
 }
 
-export interface PaymentGateway {
+export interface IPaymentGateway {
   createPayment(input: CreatePaymentInput): Promise<CreatePaymentOutput>;
   approvePayment(externalId: string): Promise<any>;
   declinePayment(externalId: string): Promise<any>;

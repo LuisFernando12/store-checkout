@@ -10,12 +10,8 @@ import {
   type IPaymentRepository,
   PaymentRepository,
 } from './db/payment.repository.js';
-export interface CreatePaymentDTO {
-  orderId: string;
-  gateway: 'JUNTOS_SE_FAZ' | 'PAGSMILE';
-  method: 'PIX';
-  amount: number;
-}
+import { CreatePaymentDTO } from './dto/create-payment.dto.js';
+
 export interface IPaymentService {
   createPayment(payment: CreatePaymentDTO): Promise<PaymentEntity>;
   findById(id: string): Promise<PaymentEntity>;

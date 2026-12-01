@@ -1,4 +1,3 @@
-import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { GatewayModule } from '../gateway/gateway.module.js';
@@ -17,9 +16,6 @@ import { CheckoutService } from './chekout.service.js';
     ProductModule,
     GatewayModule,
     UserModule,
-    HttpModule.register({
-      timeout: 5000,
-    }),
   ],
   controllers: [CheckoutController],
   providers: [CheckoutService],

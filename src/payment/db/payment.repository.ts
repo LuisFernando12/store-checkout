@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CreatePaymentDTO } from '../payment.service.js';
+import { CreatePaymentDTO } from '../dto/create-payment.dto.js';
 import { PaymentEntity, PaymentStatus } from './payment.entity.js';
 
 export interface IPaymentRepository {
@@ -31,7 +31,11 @@ export class PaymentRepository implements IPaymentRepository {
   async findById(id: string): Promise<PaymentEntity | null> {
     return await this.repository.findOne({
       where: { id: id },
-      relations: { order: true },
+      relations: {
+        order: {
+          user: true,
+        },
+      },
     });
   }
   async updatePaymentStatus(

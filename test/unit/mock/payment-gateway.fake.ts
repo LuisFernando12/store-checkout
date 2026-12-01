@@ -1,10 +1,10 @@
 import {
   CreatePaymentInput,
   CreatePaymentOutput,
-  PaymentGateway,
+  IPaymentGateway,
 } from '../../../src/gateway/interface/payment-gateway.interface.js';
 
-export class PaymentGatewayFake implements PaymentGateway {
+export class PaymentGatewayFake implements IPaymentGateway {
   async createPayment(
     _input: CreatePaymentInput,
   ): Promise<CreatePaymentOutput> {

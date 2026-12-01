@@ -3,7 +3,7 @@ import { BadGatewayException, Injectable } from '@nestjs/common';
 import {
   CreatePaymentInput,
   CreatePaymentOutput,
-  PaymentGateway,
+  IPaymentGateway,
 } from './interface/payment-gateway.interface.js';
 interface ICreatePaymentGatewayResponse {
   amount: number;
@@ -19,7 +19,7 @@ interface ICreatePaymentGatewayResponse {
   pix_code: string;
 }
 @Injectable()
-export class JuntosSeFazGateway implements PaymentGateway {
+export class JuntosSeFazGateway implements IPaymentGateway {
   constructor(private readonly httpService: HttpService) {}
 
   private readonly baseUrl = process.env.JUNTOS_SE_FAZ_GATEWAY_URL;
