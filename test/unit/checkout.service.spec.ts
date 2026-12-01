@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
@@ -17,6 +18,7 @@ import { OrderServiceFake } from './mock/order-service.fake.js';
 import { PaymentGatewayFake } from './mock/payment-gateway.fake.js';
 import { PaymentServiceFake } from './mock/payment-service.fake.js';
 import { ProductServiceFake } from './mock/product-service.fake.js';
+import { UserServiceFake } from './mock/user-service.fake.js';
 
 describe('CheckoutService', () => {
   let service: CheckoutService;
@@ -24,11 +26,15 @@ describe('CheckoutService', () => {
   let orderService: IOrderService;
   let paymentService: IPaymentService;
   let paymentGateway: PaymentGatewayFake;
+  let userService: UserServiceFake;
 
   const checkout: CheckoutDTO = { productId: 'product-id', quantityProduct: 2 };
   const payment = {
     id: 'fake-id',
-    order: { id: 'fake-order-id' },
+    order: {
+      id: 'fake-order-id',
+      user: { email: 'fake-email' },
+    },
     externalId: null,
     paymentStatus: PaymentStatus.PENDING,
   } as unknown as PaymentEntity;
@@ -38,6 +44,7 @@ describe('CheckoutService', () => {
     orderService = new OrderServiceFake();
     paymentService = new PaymentServiceFake();
     paymentGateway = new PaymentGatewayFake();
+    userService = new UserServiceFake();
     vi.spyOn(paymentService, 'createPayment').mockResolvedValue(payment);
     vi.spyOn(paymentService, 'findById').mockResolvedValue(payment);
     service = new CheckoutService(
@@ -45,6 +52,7 @@ describe('CheckoutService', () => {
       orderService,
       paymentService,
       paymentGateway,
+      userService,
       {} as never,
     );
   });
@@ -114,15 +122,7 @@ describe('CheckoutService', () => {
     });
   });
 
-  describe.each([
-    ['simulateApproval', PaymentStatus.APPROVED, OrderStatus.PAID],
-    ['simulateDecline', PaymentStatus.REJECTED, OrderStatus.PAID],
-  ] as const)('%s', (method, expectedPaymentStatus, expectedOrderStatus) => {
-    const simulate = (id: string) =>
-      method === 'simulateApproval'
-        ? service.simulateApproval(id)
-        : service.simulateDecline(id);
-
+  describe('simulateApproval', () => {
     it('should update payment and order after gateway confirmation', async () => {
       const updatePaymentStatus = vi.spyOn(
         paymentService,
@@ -130,21 +130,18 @@ describe('CheckoutService', () => {
       );
       const updateOrder = vi.spyOn(orderService, 'updateOrder');
       const approvePayment = vi.spyOn(paymentGateway, 'approvePayment');
-      const declinePayment = vi.spyOn(paymentGateway, 'declinePayment');
 
-      await expect(simulate(payment.id)).resolves.toBeUndefined();
+      await expect(
+        service.simulateApproval(payment.id, 'user-id'),
+      ).resolves.toBeUndefined();
 
-      if (method === 'simulateApproval') {
-        expect(approvePayment).toHaveBeenCalledWith(payment.externalId);
-      } else {
-        expect(declinePayment).toHaveBeenCalledWith(payment.externalId);
-      }
+      expect(approvePayment).toHaveBeenCalledWith(payment.externalId);
       expect(updatePaymentStatus).toHaveBeenCalledWith(
         payment.id,
-        expectedPaymentStatus,
+        PaymentStatus.APPROVED,
       );
       expect(updateOrder).toHaveBeenCalledWith(
-        expectedOrderStatus,
+        OrderStatus.PAID,
         payment.order.id,
       );
     });
@@ -153,7 +150,9 @@ describe('CheckoutService', () => {
       vi.spyOn(paymentService, 'findById').mockResolvedValueOnce(
         null as unknown as PaymentEntity,
       );
-      await expect(simulate(payment.id)).rejects.toThrow(NotFoundException);
+      await expect(
+        service.simulateApproval(payment.id, 'user-id'),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should reject a payment that is not pending', async () => {
@@ -161,7 +160,73 @@ describe('CheckoutService', () => {
         ...payment,
         paymentStatus: PaymentStatus.APPROVED,
       });
-      await expect(simulate(payment.id)).rejects.toThrow(ConflictException);
+      await expect(
+        service.simulateApproval(payment.id, 'user-id'),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('should forbidden approval when the user does not own the payment', async () => {
+      vi.spyOn(userService, 'findById').mockResolvedValueOnce({
+        email: 'another-user@example.com',
+      } as never);
+      const promise = service.simulateApproval(payment.id, 'user-id');
+      await expect(promise).rejects.toThrow(ForbiddenException);
+      await expect(promise).rejects.toThrow(
+        'User is not authorized to approve this payment',
+      );
+    });
+  });
+
+  describe('simulateDecline', () => {
+    it('should update payment after gateway confirmation', async () => {
+      const updatePaymentStatus = vi.spyOn(
+        paymentService,
+        'updatePaymentStatus',
+      );
+      const updateOrder = vi.spyOn(orderService, 'updateOrder');
+      const declinePayment = vi.spyOn(paymentGateway, 'declinePayment');
+
+      await expect(
+        service.simulateDecline(payment.id, 'user-id'),
+      ).resolves.toBeUndefined();
+
+      expect(declinePayment).toHaveBeenCalledWith(payment.externalId);
+      expect(updatePaymentStatus).toHaveBeenCalledWith(
+        payment.id,
+        PaymentStatus.REJECTED,
+      );
+      expect(updateOrder).not.toHaveBeenCalled();
+    });
+
+    it('should throw when payment does not exist', async () => {
+      vi.spyOn(paymentService, 'findById').mockResolvedValueOnce(
+        null as unknown as PaymentEntity,
+      );
+      await expect(
+        service.simulateDecline(payment.id, 'user-id'),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('should reject a payment that is not pending', async () => {
+      vi.spyOn(paymentService, 'findById').mockResolvedValueOnce({
+        ...payment,
+        paymentStatus: PaymentStatus.APPROVED,
+      });
+      await expect(
+        service.simulateDecline(payment.id, 'user-id'),
+      ).rejects.toThrow(ConflictException);
+    });
+
+    it('should forbidden decline when the user does not own the payment', async () => {
+      vi.spyOn(userService, 'findById').mockResolvedValueOnce({
+        email: 'another-user@example.com',
+      } as never);
+
+      const promise = service.simulateDecline(payment.id, 'user-id');
+      await expect(promise).rejects.toThrow(ForbiddenException);
+      await expect(promise).rejects.toThrow(
+        'User is not authorized to decline this payment',
+      );
     });
   });
 });

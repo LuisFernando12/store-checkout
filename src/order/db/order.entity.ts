@@ -30,7 +30,7 @@ export class OrderEntity {
   product: ProductEntity;
   @Column({ name: 'quantity_product', nullable: false })
   quantityProduct: number;
-  @Column({ nullable: false })
+  @Column({ nullable: false, type: 'decimal' })
   amount: number;
   @CreateDateColumn({
     name: 'created_at',
@@ -51,6 +51,5 @@ export class OrderEntity {
   @OneToMany(() => PaymentEntity, (payment) => payment.order, {
     onDelete: 'CASCADE',
   })
-  @JoinColumn()
   payment: Relation<PaymentEntity>[];
 }

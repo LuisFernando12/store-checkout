@@ -4,10 +4,13 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
+import {
+  CredentialsService,
+  type ICredentialsService,
+} from '../config/credentials.service.js';
 import { UserEntity } from './db/user.entity.js';
 import { UserRepository, type IUserRepository } from './db/user.repository.js';
 import { CreateUserDTO } from './dto/create-user.dto.js';
-import { CredentialsService, type ICredentialsService } from '../config/credentials.service.js';
 export interface IUserService {
   createUser(user: CreateUserDTO): Promise<UserEntity>;
   findById(id: string): Promise<UserEntity>;
@@ -16,7 +19,8 @@ export interface IUserService {
 export class UserService implements IUserService {
   constructor(
     @Inject(UserRepository) private readonly userRepository: IUserRepository,
-    @Inject(CredentialsService) private readonly credentialService: ICredentialsService
+    @Inject(CredentialsService)
+    private readonly credentialService: ICredentialsService,
   ) {}
   async createUser(user: CreateUserDTO): Promise<UserEntity> {
     try {

@@ -1,6 +1,7 @@
 import { HttpService } from '@nestjs/axios';
 import {
   ConflictException,
+  ForbiddenException,
   Inject,
   Injectable,
   InternalServerErrorException,
@@ -19,6 +20,7 @@ import {
   type IProductService,
   ProductService,
 } from '../product/product.service.js';
+import { type IUserService, UserService } from '../user/user.service.js';
 import { CheckoutDTO } from './dto/checkout.dto.js';
 
 export interface ICheckoutService {
@@ -26,8 +28,8 @@ export interface ICheckoutService {
     { productId, quantityProduct }: CheckoutDTO,
     userEmail: string,
   ): Promise<any>;
-  simulateApproval(paymentId: string): Promise<void>;
-  simulateDecline(paymentId: string): Promise<void>;
+  simulateApproval(paymentId: string, userId: string): Promise<void>;
+  simulateDecline(paymentId: string, userId: string): Promise<void>;
 }
 
 @Injectable()
@@ -37,6 +39,7 @@ export class CheckoutService implements ICheckoutService {
     @Inject(OrderService) private readonly orderService: IOrderService,
     @Inject(PaymentService) private readonly paymentService: IPaymentService,
     @Inject(JuntosSeFazGateway) private readonly paymentGateway: PaymentGateway,
+    @Inject(UserService) private readonly userService: IUserService,
     private readonly httpService: HttpService,
   ) {}
   async createCheckout(
@@ -84,7 +87,7 @@ export class CheckoutService implements ICheckoutService {
       throw new InternalServerErrorException('Erro to create checkout');
     }
   }
-  async simulateApproval(paymentId: string) {
+  async simulateApproval(paymentId: string, userId: string) {
     const paymentDB = await this.paymentService.findById(paymentId);
 
     if (!paymentDB) {
@@ -94,7 +97,13 @@ export class CheckoutService implements ICheckoutService {
     if (paymentDB.paymentStatus !== PaymentStatus.PENDING) {
       throw new ConflictException('This payment is not pending');
     }
+    const userDB = await this.userService.findById(userId);
 
+    if (userDB.email !== paymentDB.order.user.email) {
+      throw new ForbiddenException(
+        'User is not authorized to approve this payment',
+      );
+    }
     await this.paymentGateway.approvePayment(paymentDB.externalId);
 
     await this.paymentService.updatePaymentStatus(
@@ -106,7 +115,7 @@ export class CheckoutService implements ICheckoutService {
 
     return;
   }
-  async simulateDecline(paymentId: string) {
+  async simulateDecline(paymentId: string, userId: string) {
     const paymentDB = await this.paymentService.findById(paymentId);
 
     if (!paymentDB) {
@@ -115,6 +124,13 @@ export class CheckoutService implements ICheckoutService {
 
     if (paymentDB.paymentStatus !== PaymentStatus.PENDING) {
       throw new ConflictException('This payment is not pending');
+    }
+    const userDB = await this.userService.findById(userId);
+
+    if (userDB.email !== paymentDB.order.user.email) {
+      throw new ForbiddenException(
+        'User is not authorized to decline this payment',
+      );
     }
 
     await this.paymentGateway.declinePayment(paymentDB.externalId);

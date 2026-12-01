@@ -55,8 +55,14 @@ export class CheckoutController {
     status: HttpStatus.CONFLICT,
     description: 'Conflict when approving payment',
   })
-  async simulateApprove(@Param('paymentId') paymentId: string) {
-    return await this.checkoutService.simulateApproval(paymentId);
+  async simulateApprove(
+    @Param('paymentId') paymentId: string,
+    @Req() request: Request & { user: IUserRequest },
+  ) {
+    return await this.checkoutService.simulateApproval(
+      paymentId,
+      request.user.sub,
+    );
   }
   @UseGuards(AuthGuard)
   @Post('simulate-decline/:paymentId')
@@ -73,7 +79,13 @@ export class CheckoutController {
     status: HttpStatus.CONFLICT,
     description: 'Conflict when declining payment',
   })
-  async simulateDeline(@Param('paymentId') paymentId: string) {
-    return await this.checkoutService.simulateDecline(paymentId);
+  async simulateDecline(
+    @Param('paymentId') paymentId: string,
+    @Req() request: Request & { user: IUserRequest },
+  ) {
+    return await this.checkoutService.simulateDecline(
+      paymentId,
+      request.user.sub,
+    );
   }
 }

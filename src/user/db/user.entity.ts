@@ -20,13 +20,13 @@ export class UserEntity {
   password: string;
   @Column({
     name: 'created_at',
-    type: 'time with time zone',
+    type: 'timestamptz',
     default: () => 'CURRENT_TIMESTAMP',
   })
   createdAt: Date;
   @UpdateDateColumn({
     name: 'updated_at',
-    type: 'time with time zone',
+    type: 'timestamptz',
     default: () => 'CURRENT_TIMESTAMP',
     onUpdate: 'CURRENT_TIMESTAMP',
   })
