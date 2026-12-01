@@ -54,6 +54,11 @@ JWT_SECRET=replace-with-a-long-random-secret
 ACCESS_TOKEN_EXPIRES_IN=120m
 JUNTOS_SE_FAZ_GATEWAY_URL=http://localhost:8080
 JUNTOS_SE_FAZ_GATEWAY_TOKEN=your-gateway-token
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_NAME=store-checkout
 ```
 
 | Variable | Description |
@@ -62,9 +67,14 @@ JUNTOS_SE_FAZ_GATEWAY_TOKEN=your-gateway-token
 | `ACCESS_TOKEN_EXPIRES_IN` | Token lifetime. Supported units are seconds (`s`, `sec`) and minutes (`m`, `min`), for example `120s` or `10min`. Defaults to `120s`. |
 | `JUNTOS_SE_FAZ_GATEWAY_URL` | Base URL of the payment gateway. |
 | `JUNTOS_SE_FAZ_GATEWAY_TOKEN` | Bearer token sent to the payment gateway. |
+| `DB_HOST` | PostgreSQL hostname. Use `localhost` when running the API on your machine; Docker Compose sets this to `db` for the API container. |
+| `DB_PORT` | PostgreSQL port. Defaults to `5432`. |
+| `DB_USERNAME` | PostgreSQL username. Defaults to `postgres`. |
+| `DB_PASSWORD` | PostgreSQL password. Defaults to `postgres`. |
+| `DB_NAME` | PostgreSQL database name. Defaults to `store-checkout`. |
 | `PORT` | API listening port. Defaults to `3000`. |
 
-The database connection is currently configured in `src/app.module.ts`: host `localhost`, port `5432`, username/password `postgres`, and database `checkout`.
+The Compose setup creates a local PostgreSQL database named `store-checkout` with the development credentials shown above. Replace those credentials for deployments beyond local development.
 
 ## Installation and Running
 
@@ -72,36 +82,58 @@ The database connection is currently configured in `src/app.module.ts`: host `lo
 
 Create `.env` as described above. Do not commit real secrets.
 
-### 2. Start PostgreSQL
+### 2. Start the API and PostgreSQL in production mode
 
 ```bash
-docker compose up -d
+docker compose up --build -d
 ```
 
-This starts PostgreSQL with database `checkout` on port `5432`. That port must be available on your machine.
+This builds and starts both services. The API is available at `http://localhost:3000`, and PostgreSQL is published on port `5432`. Both ports must be available on your machine. Compose passes the database hostname `db` to the API and waits for PostgreSQL to become healthy before starting it.
 
-### 3. Install dependencies
+To stop the services:
+
+```bash
+docker compose down
+```
+
+### Run the API in Docker with hot reload
+
+The `api-dev` service mounts the project source and runs `pnpm start:dev`. Start it with the development profile:
+
+```bash
+docker compose --profile dev up --build api-dev
+```
+
+The development API is available at `http://localhost:3000`. Source changes are watched and reload the API. Stop the current Compose stack with `docker compose down` before switching between `api` and `api-dev`, since both use port `3000`.
+
+### Run the API outside Docker
+
+For local development, keep `DB_HOST=localhost` in `.env` and start only PostgreSQL with:
+
+```bash
+docker compose up -d db
+```
+
+Then install dependencies:
 
 ```bash
 pnpm install
 ```
 
-### 4. Start the API
-
-Development mode loads `.env` automatically:
+Start the API in development mode (loads `.env` automatically):
 
 ```bash
 pnpm start:dev
 ```
 
-Production mode also loads `.env` automatically:
+For a local production build:
 
 ```bash
 pnpm build
 pnpm start:prod
 ```
 
-`start:prod` runs `node --env-file .env dist/main`. The API listens at `http://localhost:3000` by default; set `PORT` to change the port.
+`start:prod` runs `node --env-file .env dist/main`. Set `PORT` to change the default API port (`3000`).
 
 ## API Documentation
 

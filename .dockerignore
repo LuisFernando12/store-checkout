@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules
+dist
+build
+coverage
+.nyc_output
+
+# Local environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Version control and editor files
+.git
+.vscode
+.idea
+.DS_Store
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+.temp
+.tmp
+
+# Local test and tooling artifacts
+test
+*.tsbuildinfo
