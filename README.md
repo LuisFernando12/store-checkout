@@ -61,18 +61,18 @@ DB_PASSWORD=postgres
 DB_NAME=store-checkout
 ```
 
-| Variable | Description |
-| --- | --- |
-| `JWT_SECRET` | Secret used to sign and verify access tokens. |
-| `ACCESS_TOKEN_EXPIRES_IN` | Token lifetime. Supported units are seconds (`s`, `sec`) and minutes (`m`, `min`), for example `120s` or `10min`. Defaults to `120s`. |
-| `JUNTOS_SE_FAZ_GATEWAY_URL` | Base URL of the payment gateway. |
-| `JUNTOS_SE_FAZ_GATEWAY_TOKEN` | Bearer token sent to the payment gateway. |
-| `DB_HOST` | PostgreSQL hostname. Use `localhost` when running the API on your machine; Docker Compose sets this to `db` for the API container. |
-| `DB_PORT` | PostgreSQL port. Defaults to `5432`. |
-| `DB_USERNAME` | PostgreSQL username. Defaults to `postgres`. |
-| `DB_PASSWORD` | PostgreSQL password. Defaults to `postgres`. |
-| `DB_NAME` | PostgreSQL database name. Defaults to `store-checkout`. |
-| `PORT` | API listening port. Defaults to `3000`. |
+| Variable                      | Description                                                                                                                           |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `JWT_SECRET`                  | Secret used to sign and verify access tokens.                                                                                         |
+| `ACCESS_TOKEN_EXPIRES_IN`     | Token lifetime. Supported units are seconds (`s`, `sec`) and minutes (`m`, `min`), for example `120s` or `10min`. Defaults to `120s`. |
+| `JUNTOS_SE_FAZ_GATEWAY_URL`   | Base URL of the payment gateway.                                                                                                      |
+| `JUNTOS_SE_FAZ_GATEWAY_TOKEN` | Bearer token sent to the payment gateway.                                                                                             |
+| `DB_HOST`                     | PostgreSQL hostname. Use `localhost` when running the API on your machine; Docker Compose sets this to `db` for the API container.    |
+| `DB_PORT`                     | PostgreSQL port. Defaults to `5432`.                                                                                                  |
+| `DB_USERNAME`                 | PostgreSQL username. Defaults to `postgres`.                                                                                          |
+| `DB_PASSWORD`                 | PostgreSQL password. Defaults to `postgres`.                                                                                          |
+| `DB_NAME`                     | PostgreSQL database name. Defaults to `store-checkout`.                                                                               |
+| `PORT`                        | API listening port. Defaults to `3000`.                                                                                               |
 
 The Compose setup creates a local PostgreSQL database named `store-checkout` with the development credentials shown above. Replace those credentials for deployments beyond local development.
 
@@ -147,18 +147,18 @@ Application routes are prefixed with `/api`.
 
 ## Main Endpoints
 
-| Method | Endpoint | Authentication | Description |
-| --- | --- | --- | --- |
-| `POST` | `/api/user` | No | Create a user |
-| `GET` | `/api/user/:id` | No | Find a user by ID |
-| `POST` | `/api/auth/login` | No | Authenticate and receive a JWT and expiration timestamp |
-| `POST` | `/api/product` | No | Create a product |
-| `GET` | `/api/product` | No | List products |
-| `GET` | `/api/product/:id` | No | Find a product by ID |
-| `GET` | `/api/order/:id` | Bearer token | Find an order by ID |
-| `POST` | `/api/checkout` | Bearer token | Create an order and request a PIX payment |
-| `POST` | `/api/checkout/simulate-approve/:paymentId` | Bearer token | Request payment approval from the gateway |
-| `POST` | `/api/checkout/simulate-decline/:paymentId` | Bearer token | Request payment decline from the gateway |
+| Method | Endpoint                                    | Authentication | Description                                             |
+| ------ | ------------------------------------------- | -------------- | ------------------------------------------------------- |
+| `POST` | `/api/user`                                 | No             | Create a user                                           |
+| `GET`  | `/api/user/:id`                             | No             | Find a user by ID                                       |
+| `POST` | `/api/auth/login`                           | No             | Authenticate and receive a JWT and expiration timestamp |
+| `POST` | `/api/product`                              | No             | Create a product (test data setup )                     |
+| `GET`  | `/api/product`                              | No             | List products                                           |
+| `GET`  | `/api/product/:id`                          | No             | Find a product by ID                                    |
+| `GET`  | `/api/order/:id`                            | Bearer token   | Find an order by ID                                     |
+| `POST` | `/api/checkout`                             | Bearer token   | Create an order and request a PIX payment               |
+| `POST` | `/api/checkout/simulate-approve/:paymentId` | Bearer token   | Request payment approval from the gateway               |
+| `POST` | `/api/checkout/simulate-decline/:paymentId` | Bearer token   | Request payment decline from the gateway                |
 
 ## Example Flow
 
@@ -188,6 +188,10 @@ curl -X POST http://localhost:3000/api/auth/login \
 The response contains `accessToken` and `expiresAt`. Use `accessToken` as the Bearer token for authenticated endpoints.
 
 ### 3. Create a product
+
+This endpoint is intentionally public and is provided as a convenience
+for populating the database with test products. Product management
+authorization is outside the scope of this project.
 
 ```bash
 curl -X POST http://localhost:3000/api/product \
@@ -260,5 +264,3 @@ Format source and test files:
 ```bash
 pnpm format
 ```
-
-The repository includes a separate Vitest configuration and command for e2e tests (`pnpm test:e2e`), but currently contains no `*.e2e-spec.ts` files.
