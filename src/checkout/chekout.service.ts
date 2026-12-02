@@ -49,7 +49,9 @@ export class CheckoutService implements ICheckoutService {
     @Inject(ProductService) private readonly productService: IProductService,
     @Inject(OrderService) private readonly orderService: IOrderService,
     @Inject(PaymentService) private readonly paymentService: IPaymentService,
-    @Inject(process.env.MOCK_GATEWAY ? MockGateway : JuntosSeFazGateway)
+    @Inject(
+      process.env.MOCK_GATEWAY === 'true' ? MockGateway : JuntosSeFazGateway,
+    )
     private readonly paymentGateway: IPaymentGateway,
     @Inject(UserService) private readonly userService: IUserService,
   ) {}
@@ -71,7 +73,8 @@ export class CheckoutService implements ICheckoutService {
 
     const paymentDB = await this.paymentService.createPayment({
       orderId: orderDB.id,
-      gateway: process.env.MOCK_GATEWAY ? 'MOCK_GATEWAY' : 'JUNTOS_SE_FAZ',
+      gateway:
+        process.env.MOCK_GATEWAY === 'true' ? 'MOCK_GATEWAY' : 'JUNTOS_SE_FAZ',
       method: 'PIX',
       amount: amount,
     });

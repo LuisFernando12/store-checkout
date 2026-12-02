@@ -132,7 +132,7 @@ describe('CheckoutService', () => {
 
       await expect(
         service.simulateApproval(payment.id, 'user-id'),
-      ).resolves.toBeUndefined();
+      ).resolves.toHaveProperty('message', 'Payment approved successfully');
 
       expect(approvePayment).toHaveBeenCalledWith(payment.externalId);
       expect(updatePaymentStatus).toHaveBeenCalledWith(
@@ -187,7 +187,7 @@ describe('CheckoutService', () => {
 
       await expect(
         service.simulateDecline(payment.id, 'user-id'),
-      ).resolves.toBeUndefined();
+      ).resolves.toHaveProperty('message', 'Payment declined successfully');
 
       expect(declinePayment).toHaveBeenCalledWith(payment.externalId);
       expect(updatePaymentStatus).toHaveBeenCalledWith(
