@@ -9,6 +9,7 @@ Store Checkout is a REST API for simulating an e-commerce checkout flow. It uses
 - Authenticated checkout creation
 - Order and payment persistence
 - PIX payment creation through the configured payment gateway
+- Mock payment gateway for local development and testing
 - Payment approval and decline simulation endpoints
 - Swagger/OpenAPI documentation
 - Unit tests with Vitest
@@ -84,6 +85,16 @@ PORT=3000
 | `PORT`                        | API listening port. Defaults to `3000`.                                                                                               |     |
 
 The Compose setup creates a local PostgreSQL database named `store-checkout` with the development credentials shown above. Replace those credentials for deployments beyond local development.
+
+### Mock Payment Gateway
+
+The project includes a mock payment gateway to allow local development and testing without requiring credentials from an external payment provider.
+
+Set `MOCK_GATEWAY=true` in your `.env` file to use the mock implementation. Set it to `false` to use the configured external gateway.
+
+The mock implementation returns a predefined PIX code and simulates payment approval and decline without making external requests. The returned PIX code is intended only for testing the checkout flow and QR code rendering; it does not represent a real payment.
+
+When using the real gateway, configure `JUNTOS_SE_FAZ_GATEWAY_URL` and `JUNTOS_SE_FAZ_GATEWAY_TOKEN` with valid credentials.
 
 ## Installation and Running
 
