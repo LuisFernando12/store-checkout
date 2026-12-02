@@ -72,14 +72,16 @@ PORT=3000
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `JWT_SECRET`                  | Secret used to sign and verify access tokens.                                                                                         |
 | `ACCESS_TOKEN_EXPIRES_IN`     | Token lifetime. Supported units are seconds (`s`, `sec`) and minutes (`m`, `min`), for example `120s` or `10min`. Defaults to `120s`. |
+| `MOCK_GATEWAY`                | Enables the mock payment gateway when set to `true`. Set to `false` to use the real configured gateway.                               |
 | `JUNTOS_SE_FAZ_GATEWAY_URL`   | Base URL of the payment gateway.                                                                                                      |
 | `JUNTOS_SE_FAZ_GATEWAY_TOKEN` | Bearer token sent to the payment gateway.                                                                                             |
+| `CORS_ORIGIN`                 | Origin allowed to access the API through CORS. Configure it with your frontend URL.                                                   |
 | `DB_HOST`                     | PostgreSQL hostname. Use `localhost` when running the API on your machine; Docker Compose sets this to `db` for the API container.    |
 | `DB_PORT`                     | PostgreSQL port. Defaults to `5432`.                                                                                                  |
 | `DB_USERNAME`                 | PostgreSQL username. Defaults to `postgres`.                                                                                          |
 | `DB_PASSWORD`                 | PostgreSQL password. Defaults to `postgres`.                                                                                          |
 | `DB_NAME`                     | PostgreSQL database name. Defaults to `store-checkout`.                                                                               |
-| `PORT`                        | API listening port. Defaults to `3000`.                                                                                               |
+| `PORT`                        | API listening port. Defaults to `3000`.                                                                                               |     |
 
 The Compose setup creates a local PostgreSQL database named `store-checkout` with the development credentials shown above. Replace those credentials for deployments beyond local development.
 
