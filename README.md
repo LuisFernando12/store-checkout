@@ -52,13 +52,20 @@ For local development, copy `.env.example` to `.env` and set the values:
 ```dotenv
 JWT_SECRET=replace-with-a-long-random-secret
 ACCESS_TOKEN_EXPIRES_IN=120m
+
+MOCK_GATEWAY=true
 JUNTOS_SE_FAZ_GATEWAY_URL=http://localhost:8080
 JUNTOS_SE_FAZ_GATEWAY_TOKEN=your-gateway-token
+
+CORS_ORIGIN=http://localhost:3001
+
 DB_HOST=localhost
 DB_PORT=5432
 DB_USERNAME=postgres
 DB_PASSWORD=postgres
 DB_NAME=store-checkout
+
+PORT=3000
 ```
 
 | Variable                      | Description                                                                                                                           |
@@ -228,7 +235,7 @@ curl -X POST http://localhost:3000/api/checkout/simulate-approve/YOUR_PAYMENT_ID
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-### Simulate payment decline
+### 6. Simulate payment decline
 
 Use the local payment `id` from `payment.id`:
 
