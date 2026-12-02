@@ -71,7 +71,7 @@ export class CheckoutService implements ICheckoutService {
 
     const paymentDB = await this.paymentService.createPayment({
       orderId: orderDB.id,
-      gateway: 'JUNTOS_SE_FAZ',
+      gateway: process.env.MOCK_GATEWAY ? 'MOCK_GATEWAY' : 'JUNTOS_SE_FAZ',
       method: 'PIX',
       amount: amount,
     });
