@@ -20,7 +20,9 @@ export enum PaymentStatus {
 export class PaymentEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
-  @ManyToOne(() => OrderEntity, (order) => order.id, { onDelete: 'CASCADE' })
+  @ManyToOne(() => OrderEntity, (order) => order.payment, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'order_id', referencedColumnName: 'id' })
   order: Relation<OrderEntity>;
   @Column({ nullable: false })

@@ -48,8 +48,6 @@ export class OrderEntity {
   @ManyToOne(() => UserEntity, (user) => user.email, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_email', referencedColumnName: 'email' })
   user: Relation<UserEntity>;
-  @OneToMany(() => PaymentEntity, (payment) => payment.order, {
-    onDelete: 'CASCADE',
-  })
+  @OneToMany(() => PaymentEntity, (payment) => payment.order)
   payment: Relation<PaymentEntity>[];
 }
