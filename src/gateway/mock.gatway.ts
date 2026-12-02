@@ -11,7 +11,8 @@ export class MockGateway implements IPaymentGateway {
     return await Promise.resolve({
       externalId: 'mock-external-id',
       status: 'pending',
-      pixCode: 'mock-pix-code',
+      pixCode:
+        '00020126580014BR.GOV.BCB.PIX0136mock-checkout@exemplo.com5204000053039865406152.005802BR5912LOJA DEMO6009SAO PAULO62070503***63041D3D',
     });
   }
   async approvePayment(_externalId: string): Promise<void> {
